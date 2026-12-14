@@ -1,44 +1,34 @@
-# Low-Cost Lane Direction Classification
+# Lane direction classification (ECE 5554 Computer Vision)
 
-**ECE 5554 Computer Vision · Final project · Ethan Kao & Jonathan**
+Final project with my teammate Jonathan, plus my homework for the course.
 
-A lightweight, edge-deployable alternative to the expensive sensors behind driver-assistance systems: a single dashcam image goes in, and the model says whether the road ahead is **straight or curving**.
+The idea: driver-assistance systems usually depend on pricey sensors, so we wanted to see how far a single camera and a small CNN could get. The model looks at one dashcam image and says whether the lane ahead is straight or curving.
 
-![Sample prediction: curved lane, predicted curve](Final%20Project/outputs/vis/sample_15_idx_82_gt_curve_pred_curve.png)
+![curved lane, predicted curve](Final%20Project/outputs/vis/sample_15_idx_82_gt_curve_pred_curve.png)
 
 ## Results
 
-Tested on 363 held-out images:
+On 363 test images we got 87.1% accuracy.
 
-| Metric | Straight | Curve | Macro avg |
+| | Precision | Recall | F1 |
 |---|---|---|---|
-| Precision | 0.908 | 0.744 | 0.826 |
-| Recall | 0.924 | 0.701 | 0.813 |
-| F1-score | 0.916 | 0.722 | 0.819 |
+| Straight | 0.908 | 0.924 | 0.916 |
+| Curve | 0.744 | 0.701 | 0.722 |
 
-**Overall accuracy: 87.1%**
+Curves are harder, partly because there are about three times fewer of them in the data.
 
-## How it works
+## What we did
 
-1. **Labels from geometry.** Lane annotations from the [TuSimple](https://github.com/TuSimple/tusimple-benchmark) dataset are fit with quadratic curves to estimate road curvature, producing a straight/curve label for 3,626 frames (`generate_curvature_labels.py`).
-2. **Model.** A LaneNet-inspired network (`model.py`):
-   - ResNet-18 encoder (ImageNet pretrained)
-   - Upsampling decoder for a lane segmentation mask
-   - Classification head for straight vs. curve
-3. **Training.** Joint loss (BCE for segmentation + 2× weighted cross-entropy for curvature), Adam, stratified 80/10/10 split (`train.py`, `dataset.py`).
-4. **Evaluation and error analysis.** Confusion matrix, per-class metrics, and visualizations of correct and misclassified frames (`evaluate.py`, `visualize_*.py`, `outputs/vis_errors/`).
+- Labels: TuSimple only gives lane points, so we fit a quadratic to each lane and used the curvature to label 3,626 frames as straight or curve (`generate_curvature_labels.py`).
+- Model: LaneNet-style network in `model.py`. A pretrained ResNet-18 encoder feeds two heads: a decoder for a lane mask and a small classifier for straight/curve.
+- Training: BCE loss on the mask plus cross-entropy on the class (weighted 2x), Adam, stratified 80/10/10 split (`train.py`, `dataset.py`).
+- Evaluation: `evaluate.py` prints the confusion matrix and per-class scores. The `visualize_*` scripts save examples, including the mistakes in `outputs/vis_errors/`.
 
-**What didn't work:** the segmentation branch collapsed because lane pixels are a tiny fraction of each image (class imbalance). Classification stayed reliable. Next steps would be refined labels, temporal smoothing across video frames and a stronger backbone.
+The segmentation branch didn't really work. Lane pixels are such a small part of each image that it learned to predict almost nothing. The classifier was fine though. If I kept going I'd clean up the labels and smooth predictions across video frames.
 
-## Repo layout
+## Files
 
-```
-Final Project/      Model, training, evaluation and visualization code
-  outputs/          Trained weights, sample predictions, misclassified examples
-  Final_Project_Designed_Presentation.pptx
-Homework1-5/        Image filtering, edges, features, geometry (Jupyter notebooks)
-```
+- `Final Project/`: code, slides, trained weights and output images
+- `Homework1` to `Homework5`: course homework notebooks
 
-**Tech:** Python · PyTorch · torchvision · scikit-learn · pandas · PIL
-
-The TuSimple dataset is not included (over 20 GB).
+The TuSimple data isn't included since it's over 20 GB.
