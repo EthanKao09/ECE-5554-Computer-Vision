@@ -2,6 +2,10 @@
 
 Final project with my teammate Jonathan, plus my homework for the course.
 
+![confusion matrix](Final%20Project/outputs/confusion_matrix.png)
+
+Test results on 363 images. Rows are the true class, columns are what the model predicted.
+
 The idea: driver-assistance systems usually depend on pricey sensors, so we wanted to see how far a single camera and a small CNN could get. The model looks at one dashcam image and says whether the lane ahead is straight or curving.
 
 ![curved lane, predicted curve](Final%20Project/outputs/vis/sample_15_idx_82_gt_curve_pred_curve.png)
